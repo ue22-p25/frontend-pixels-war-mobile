@@ -34,9 +34,12 @@ class APIClient {
    * 
    * credentials: 'include' ensures cookies are automatically stored by the system
    * and sent with all subsequent requests.
+   * 
+   * Returns the map dimensions, timeout, and initial pixel data.
    */
-  async initMap(mapName: string): Promise<void> {
-    const res = await fetch(`${BASE_URL}/${mapName}/init`);
+  async initMap(mapName: string): Promise<InitResponse> {
+    const res = await fetch(`${BASE_URL}/${mapName}/init`, {
+    });
     this.assertOk(res);
 
     // Capture the signature cookie from the response headers if accessible.
@@ -50,6 +53,7 @@ class APIClient {
 
     const body: InitResponse = await res.json();
     this.apiKey = body.api_key;
+    return body;
   }
 
   async fetchDeltas(mapName: string): Promise<DeltasResponse> {

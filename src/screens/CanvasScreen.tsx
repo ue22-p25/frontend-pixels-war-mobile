@@ -27,7 +27,7 @@ import { ColorPalette, PALETTE, type RGB } from '../components/ColorPalette';
 type Props = NativeStackScreenProps<RootStackParamList, 'Canvas'>;
 
 export function CanvasScreen({ route, navigation }: Props) {
-  const { map } = route.params;
+  const { mapName, initData } = route.params;
   const { width: screenWidth } = useWindowDimensions();
 
   // ── State ───────────────────────────────────────────────────────────────────
@@ -59,6 +59,32 @@ export function CanvasScreen({ route, navigation }: Props) {
     }, 100);
   }, []);
 
+  // ── Initialization: apply initial deltas from /init response ──────────────────
+
+  useEffect(() => {
+    // The 'data' field from /init is organized as data[row][col] = [r, g, b]
+    // We need to convert it to deltas format: [[i, j, r, g, b], ...]
+    const { data } = initData;
+
+    if (!data || data.length === 0) return;
+
+    const deltas: [number, number, number, number, number][] = [];
+    
+    // Convert data[i][j] = [r, g, b] to [[i, j, r, g, b], ...]
+    for (let i = 0; i < data.length; i++) {
+      const row = data[i];
+      if (!row) continue;
+      for (let j = 0; j < row.length; j++) {
+        const pixel = row[j];
+        if (!pixel || pixel.length < 3) continue;
+        const [r, g, b] = pixel;
+        deltas.push([i, j, r, g, b]);
+      }
+    }
+
+    canvasRef.current?.applyDeltas(deltas);
+  }, [initData]);
+
   // ── Delta polling ─────────────────────────────────────────────────────────
 
   useEffect(() => {
@@ -67,7 +93,7 @@ export function CanvasScreen({ route, navigation }: Props) {
     async function poll() {
       while (alive) {
         try {
-          const resp = await api.fetchDeltas(map.name);
+          const resp = await api.fetchDeltas(mapName);
           if (alive) canvasRef.current?.applyDeltas(resp.deltas);
         } catch (e) {
           // Silently swallow polling errors — we'll retry next cycle
@@ -80,7 +106,7 @@ export function CanvasScreen({ route, navigation }: Props) {
 
     poll();
     return () => { alive = false; };
-  }, [map.name]);
+  }, [mapName]);
 
   // ── Pixel placement ────────────────────────────────────────────────────────
 
@@ -94,14 +120,14 @@ export function CanvasScreen({ route, navigation }: Props) {
       canvasRef.current?.setPixel(i, j, r, g, b);
 
       try {
-        const result = await api.setPixel(map.name, { i, j, r, g, b });
+        const result = await api.setPixel(mapName, { i, j, r, g, b });
         // result = 0 → success; result > 0 → still cooling down (nanoseconds)
-        startCooldown(result === 0 ? map.timeout : result);
+        startCooldown(result === 0 ? initData.timeout : result);
       } catch (e: unknown) {
         setError(e instanceof Error ? e.message : String(e));
       }
     },
-    [cooldownSec, selectedColor, map, startCooldown],
+    [cooldownSec, selectedColor, mapName, initData.timeout, startCooldown],
   );
 
   // ── Cleanup on unmount ────────────────────────────────────────────────────
@@ -115,7 +141,7 @@ export function CanvasScreen({ route, navigation }: Props) {
 
   // ── Cooldown bar ──────────────────────────────────────────────────────────
 
-  const cooldownFraction = Math.min(1, cooldownSec / (map.timeout / 1e9));
+  const cooldownFraction = Math.min(1, cooldownSec / (initData.timeout / 1e9));
 
   // ── Render ────────────────────────────────────────────────────────────────
 
@@ -127,7 +153,7 @@ export function CanvasScreen({ route, navigation }: Props) {
           <Text style={styles.backText}>← Maps</Text>
         </Pressable>
 
-        <Text style={styles.title}>{map.name}</Text>
+        <Text style={styles.title}>{mapName}</Text>
 
         {/* Selected colour swatch */}
         <View
@@ -148,8 +174,8 @@ export function CanvasScreen({ route, navigation }: Props) {
       {/* ── Pixel canvas ────────────────────────────────────────────── */}
       <PixelCanvas
         ref={canvasRef}
-        ni={map.ni}
-        nj={map.nj}
+        ni={initData.ni}
+        nj={initData.nj}
         onTap={handleTap}
       />
 

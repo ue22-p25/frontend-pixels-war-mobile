@@ -12,6 +12,11 @@ export interface MapData {
 
 export interface InitResponse {
   api_key: string;
+  ni: number;
+  nj: number;
+  timeout: number;
+  /** 3D array organized as data[row][col] = [r, g, b] */
+  data: number[][][];
 }
 
 export interface PixelPayload {
@@ -37,5 +42,5 @@ export interface DeltasResponse {
 
 export type RootStackParamList = {
   MapList: undefined;
-  Canvas: { map: MapData };
+  Canvas: { mapName: string; initData: InitResponse };
 };

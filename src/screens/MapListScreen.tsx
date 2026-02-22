@@ -38,8 +38,8 @@ export function MapListScreen({ navigation }: Props) {
       setLoading(true);
       setError(null);
       try {
-        await api.initMap(map.name);
-        navigation.navigate('Canvas', { map });
+        const initData = await api.initMap(map.name);
+        navigation.navigate('Canvas', { mapName: map.name, initData });
       } catch (e: unknown) {
         setError(e instanceof Error ? e.message : String(e));
       } finally {
