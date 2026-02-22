@@ -20,7 +20,8 @@
       "package": "com.yourname.pixelswar"
     },
     "plugins": [
-      "react-native-reanimated"
+      "expo-asset",
+      "expo-font"
     ]
   }
 }
