@@ -155,6 +155,17 @@ export function CanvasScreen({ route, navigation }: Props) {
 
         <Text style={styles.title}>{mapName}</Text>
 
+        {/* Cooldown status */}
+        <View style={styles.cooldownStatus}>
+          {cooldownSec > 0 ? (
+            <Text style={styles.cooldownStatusText}>
+              {cooldownSec.toFixed(1)}s
+            </Text>
+          ) : (
+            <Text style={styles.readyStatusText}>Ready ✓</Text>
+          )}
+        </View>
+
         {/* Selected colour swatch */}
         <View
           style={[
@@ -216,6 +227,23 @@ const styles = StyleSheet.create({
   backBtn: { marginRight: 12 },
   backText: { color: '#7c7cff', fontSize: 15, fontWeight: '600' },
   title: { flex: 1, color: '#e0e0ff', fontSize: 17, fontWeight: 'bold' },
+  cooldownStatus: {
+    marginRight: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    backgroundColor: '#1a1a2e',
+  },
+  cooldownStatusText: {
+    color: '#ff8800',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  readyStatusText: {
+    color: '#44ff88',
+    fontSize: 13,
+    fontWeight: '600',
+  },
   colorPreview: {
     width: 28,
     height: 28,
