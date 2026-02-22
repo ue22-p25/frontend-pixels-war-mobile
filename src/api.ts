@@ -31,6 +31,9 @@ class APIClient {
   /**
    * Initialises a session for `mapName`.  Must be called before fetchDeltas /
    * setPixel.  Stores the api_key and signature cookie internally.
+   * 
+   * credentials: 'include' ensures cookies are automatically stored by the system
+   * and sent with all subsequent requests.
    */
   async initMap(mapName: string): Promise<void> {
     const res = await fetch(`${BASE_URL}/${mapName}/init`);
@@ -51,6 +54,7 @@ class APIClient {
 
   async fetchDeltas(mapName: string): Promise<DeltasResponse> {
     const res = await fetch(`${BASE_URL}/${mapName}/deltas`, {
+      credentials: 'include',
       headers: this.authHeaders(),
     });
     this.assertOk(res);
@@ -64,6 +68,7 @@ class APIClient {
   async setPixel(mapName: string, pixel: PixelPayload): Promise<number> {
     const res = await fetch(`${BASE_URL}/${mapName}/set`, {
       method: 'POST',
+      credentials: 'include',
       headers: { ...this.authHeaders(), 'Content-Type': 'application/json' },
       body: JSON.stringify(pixel),
     });
@@ -82,7 +87,9 @@ class APIClient {
   private authHeaders(): Record<string, string> {
     const headers: Record<string, string> = {};
     if (this.apiKey) headers['API-KEY'] = this.apiKey;
-    if (this.signatureCookie) headers['Cookie'] = `signature=${this.signatureCookie}`;
+    // Note: Cookie headers are now handled automatically by fetch with
+    // credentials: 'include'. We don't manually set them here, as many
+    // runtimes will strip user-set Cookie headers for security.
     return headers;
   }
 
