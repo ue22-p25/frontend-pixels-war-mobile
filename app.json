@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Pixels War",
+    "slug": "pixels-war",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0f0f1a"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.yourname.pixelswar"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0f0f1a"
+      },
+      "package": "com.yourname.pixelswar"
+    },
+    "plugins": [
+      "react-native-reanimated"
+    ]
+  }
+}
