@@ -23,9 +23,6 @@
       "expo-asset",
       "expo-font"
     ],
-    "expo": {
-        "icon": "./assets/icon.1024.png"
-    }
-      
+    "icon": "./assets/icon.1024.png"
   }
 }
